@@ -1,0 +1,46 @@
+{
+  "title": "AI BabyCare Assistant",
+  "idea": "AI-powered Baby Care App",
+  "problem": "Parents need real-time guidance on feeding, sleep, and health monitoring for their babies.",
+  "solution": "Mobile app integrated with smart sensors, AI recommendations, and real-time alerts for parents.",
+  "market": "India babycare market estimated at $3.5B, growing 12% annually.",
+  "competitors": [
+    {
+      "name": "CompA",
+      "summary": "Existing babycare app with limited AI features.",
+      "url": "https://example.com"
+    },
+    {
+      "name": "CompB",
+      "summary": "Smart monitor device app.",
+      "url": "https://example2.com"
+    }
+  ],
+  "usp": "Real-time camera and sensor-based monitoring with AI recommendations.",
+  "revenue": "Subscription + optional connected device sales.",
+  "traction": [
+    "Prototype app built",
+    "50 beta users testing",
+    "Received feedback on sensor integration"
+  ],
+  "next_steps": [
+    "Pilot program in one city",
+    "Integrate additional sensors for sleep tracking",
+    "Raise seed funding"
+  ],
+  "sources": [
+    {
+      "title": "Article A - Babycare trends 2025",
+      "url": "https://example.com/article-a"
+    },
+    {
+      "title": "Report B - Market Analysis",
+      "url": "https://example.com/report-b"
+    }
+  ],
+  "formats": [
+    "pptx",
+    "pdf"
+  ],
+  "research": true
+}

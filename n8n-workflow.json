@@ -1,0 +1,115 @@
+{
+  "name": "Pitch Deck Generator - Localhost",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pitchdeck",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "code": "const idea = $json['idea'] || '';\nconst formats = $json['formats'] || ['pptx'];\nreturn [{ json: { idea, formats } }];"
+      },
+      "id": "2",
+      "name": "Extract Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/research",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{\"idea\":\"={{$json.idea}}\"}"
+      },
+      "id": "3",
+      "name": "Call Gemini (Research)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "code": "const researchResult = $json['result'] || {};\nconst idea = $items('Extract Input')[0].json.idea;\n\nconst mergedData = {\n  idea: idea,\n  snippets: JSON.stringify(researchResult, null, 2)\n};\n\nreturn [{ json: mergedData }];"
+      },
+      "id": "4",
+      "name": "Merge Research with Idea",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [860, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:3000/processText",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{\"idea\":\"={{$json.idea}}\",\"snippets\":\"={{$json.snippets}}\"}"
+      },
+      "id": "5",
+      "name": "Call Gemini (Text Gen)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1080, 300]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "fields": {
+          "values": [
+            { "name": "structured", "value": "={{ $json.result }}" },
+            { "name": "formats", "value": "={{ $items('Extract Input')[0].json.formats }}" }
+          ]
+        }
+      },
+      "id": "6",
+      "name": "Normalize Gemini Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [1300, 300]
+    },
+    {
+      "parameters": {
+        "url": "http://localhost:4000/generate",
+        "method": "POST",
+        "responseFormat": "json",
+        "jsonParameters": true,
+        "options": {},
+        "bodyParametersJson": "{\n  \"title\":\"={{$json.structured.title}}\",\n  \"problem\":\"={{$json.structured.problem}}\",\n  \"solution\":\"={{$json.structured.solution}}\",\n  \"market\":\"={{$json.structured.market}}\",\n  \"trend\":\"={{$json.structured.trend}}\",\n  \"competitors\":\"={{$json.structured.competitors}}\",\n  \"usp\":\"={{$json.structured.usp}}\",\n  \"revenue\":\"={{$json.structured.revenue}}\",\n  \"traction\":\"={{$json.structured.traction}}\",\n  \"next_steps\":\"={{$json.structured.next_steps}}\",\n  \"sources\":\"={{$json.structured.sources}}\",\n  \"formats\":\"={{$json.formats}}\"\n}"
+      },
+      "id": "7",
+      "name": "Call DeckGen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [1520, 300]
+    },
+    {
+      "parameters": { "options": {} },
+      "id": "8",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1740, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": { "main": [[{ "node": "Extract Input", "type": "main", "index": 0 }]] },
+    "Extract Input": { "main": [[{ "node": "Call Gemini (Research)", "type": "main", "index": 0 }]] },
+    "Call Gemini (Research)": { "main": [[{ "node": "Merge Research with Idea", "type": "main", "index": 0 }]] },
+    "Merge Research with Idea": { "main": [[{ "node": "Call Gemini (Text Gen)", "type": "main", "index": 0 }]] },
+    "Call Gemini (Text Gen)": { "main": [[{ "node": "Normalize Gemini Result", "type": "main", "index": 0 }]] },
+    "Normalize Gemini Result": { "main": [[{ "node": "Call DeckGen", "type": "main", "index": 0 }]] },
+    "Call DeckGen": { "main": [[{ "node": "Respond to Webhook", "type": "main", "index": 0 }]] }
+  }
+}

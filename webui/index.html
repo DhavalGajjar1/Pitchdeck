@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 PitchCraft AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            color: #1a202c;
+            margin-bottom: 10px;
+        }
+        p {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 30px;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-size: 1rem;
+            resize: vertical;
+            margin-bottom: 20px;
+            box-sizing: border-box;
+        }
+        .controls, .formats {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .formats label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .main-btn {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .main-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(99, 87, 237, 0.4);
+        }
+        #results {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            display: none;
+        }
+        #results h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        .download-link {
+            display: inline-block;
+            margin: 5px;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .pptx-link { background-color: #d95627; }
+        .pdf-link { background-color: #d92727; }
+        .pptx-link:hover, .pdf-link:hover { opacity: 0.9; }
+        #loader { font-weight: 500; color: #7c3aed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 PitchCraft AI</h1>
+        <p>Enter your startup idea and get a research-backed pitch deck in seconds.</p>
+
+        <textarea id="idea" placeholder="e.g., An AI-powered personal finance app for college students..."></textarea>
+        
+        <div class="formats">
+            <span>Formats:</span>
+            <label><input type="checkbox" name="format" value="pptx" checked> PPTX</label>
+            <label><input type="checkbox" name="format" value="pdf"> PDF</label>
+        </div>
+
+        <div class="controls">
+            <button id="generateBtn" class="main-btn">✨ Generate Pitch Deck</button>
+        </div>
+
+        <div id="results">
+            <h2 id="results-title"></h2>
+            <div id="loader"></div>
+            <div id="download-links"></div>
+        </div>
+    </div>
+
+<script>
+    const webhookUrl = "http://localhost:5678/webhook/pitchdeck";
+    const deckgenBaseUrl = "http://localhost:4000";
+
+    const generateBtn = document.getElementById('generateBtn');
+    const ideaInput = document.getElementById('idea');
+    const resultsDiv = document.getElementById('results');
+    const resultsTitle = document.getElementById('results-title');
+    const loader = document.getElementById('loader');
+    const downloadLinksDiv = document.getElementById('download-links');
+
+    generateBtn.addEventListener('click', async () => {
+        const idea = ideaInput.value;
+        if (!idea.trim()) {
+            alert('Please enter a startup idea.');
+            return;
+        }
+
+        const formats = Array.from(document.querySelectorAll('input[name="format"]:checked')).map(c => c.value);
+
+        // Reset UI
+        resultsDiv.style.display = 'block';
+        resultsTitle.textContent = '';
+        downloadLinksDiv.innerHTML = '';
+        loader.textContent = '🤖 AI is researching and building your deck...';
+        generateBtn.disabled = true;
+
+        try {
+            const response = await fetch(webhookUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idea, formats })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Network response was not ok: ${response.statusText}`);
+            }
+
+            const data = await response.json();
+
+            loader.textContent = '';
+            resultsTitle.textContent = '✅ Your pitch deck is ready!';
+            
+            if (data.pptx) {
+                const link = document.createElement('a');
+                link.href = `${deckgenBaseUrl}${data.pptx}`;
+                link.textContent = 'Download PPTX';
+                link.className = 'download-link pptx-link';
+                link.target = '_blank';
+                downloadLinksDiv.appendChild(link);
+            }
+            if (data.pdf) {
+                const link = document.createElement('a');
+                link.href = `${deckgenBaseUrl}${data.pdf}`;
+                link.textContent = 'Download PDF';
+                link.className = 'download-link pdf-link';
+                link.target = '_blank';
+                downloadLinksDiv.appendChild(link);
+            }
+
+        } catch (error) {
+            console.error('Error generating pitch deck:', error);
+            loader.textContent = '';
+            resultsTitle.textContent = '❌ An error occurred.';
+            downloadLinksDiv.innerHTML = `<p style="color: red;">Could not generate the pitch deck. Please check the console and ensure all services are running.</p>`;
+        } finally {
+            generateBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>
